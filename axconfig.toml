@@ -10,19 +10,20 @@ package = "axplat-loongarch64-2k1000la"         # str
 #
 [plat]
 # Number of CPUs.
-cpu-num = 1                     # uint
+cpu-num = 1                             # uint
+# Base address of the low physical memory.
+low-memory-base = 0x0                   # uint
+# Size of the low physical memory. (256M)
+low-memory-size = 0x1000_0000           # uint
+# Base address of the high physical memory.
+high-memory-base = 0x9000_0000          # uint
+# Size of the whole physical memory. (1G)
+phys-memory-size = 0x4000_0000          # uint
 
-lowram-base = 0x0               # uint
-lowram-size = 0x1000_0000       # uint
-
-highram-base = 0x9000_0000      # uint
-highram-size = 0x3000_0000      # uint
-
-# Linear mapping offset for mmio device region.
-mmio-virt-offset = "0x8000_0000_0000_0000"      # uint
-# Linear mapping offset for booting region.
-boot-virt-offset = "0x9000_0000_0000_0000"      # uint
-# Linear mapping offset for physical region.
+# Linear mapping offset at boot time.
+phys-boot-offset = "0x9000_0000_0000_0000"      # uint
+# Linear mapping offset, for quick conversions between physical and virtual
+# addresses.
 phys-virt-offset = "0xffff_ffc0_0000_0000"      # uint
 # Offset of bus address and phys address. some boards, the bus address is
 # different from the physical address.
@@ -47,8 +48,6 @@ boot-stack-size = 0x40000                       # uint
 mmio-ranges = [[0x1000_0000, 0x8000_0000]]  # [(uint, uint)]
 # VirtIO MMIO ranges with format (`base_paddr`, `size`).
 virtio-mmio-ranges = []                     # [(uint, uint)]
-# Init RAM Disk ranges
-initrd-range = [0xc000_0000, 0x4000_0000]   # (uint, uint)
 # Base physical address of the PCIe ECAM space.
 pci-ecam-base = 0xfe_0000_0000              # uint
 # End PCI bus number.
@@ -58,7 +57,7 @@ pci-ranges = [
     [0, 0],
     [0x4000_0000, 0x4000_0000],
     [0x40_000_0000, 0x40_000_0000],
-]                                       # [(uint, uint)]
+]                                           # [(uint, uint)]
 # pmc: power-management@1fe27000 {
 #     compatible = "loongson,ls2k1000-pmc", "loongson,ls2k0500-pmc", "syscon";
 #     reg = <0x0 0x1fe27000 0x0 0x58>;
@@ -80,7 +79,7 @@ pci-ranges = [
 #         value = <0x3c00>;
 #     };
 # };
-pmc-paddr = 0x1fe2_7000                  # uint
+pmc-paddr = 0x1fe2_7000                 # uint
 # uart0: serial@1fe20000 {
 #     compatible = "ns16550a";
 #     reg = <0x0 0x1fe20000 0x0 0x10>;
@@ -94,7 +93,7 @@ uart-paddr = 0x1fe2_0000                # uint
 uart-interrupt = 0                      # uint
 
 # Timer interrupt frequency in Hz.
-timer-frequency = 1_000_000_000            # uint
+timer-frequency = 1_000_000_000         # uint
 # Timer interrupt number.
 timer-irq = 11                          # uint
 
@@ -107,5 +106,37 @@ timer-irq = 11                          # uint
 # };
 rtc-paddr = 0x1fe2_7800                 # uint
 
-platic-paddr = 0x10000000
-platic-interrupt = 3
+# TODO: interrupt controllers
+# liointc0: interrupt-controller@1fe01400 {
+#     compatible = "loongson,liointc-2.0";
+#     reg = <0x0 0x1fe01400 0x0 0x40>,
+#             <0x0 0x1fe01040 0x0 0x8>,
+#             <0x0 0x1fe01140 0x0 0x8>;
+#     reg-names = "main", "isr0", "isr1";
+#     interrupt-controller;
+#     #interrupt-cells = <2>;
+#     interrupt-parent = <&cpuintc>;
+#     interrupts = <2>;
+#     interrupt-names = "int0";
+#     loongson,parent_int_map = <0xffffffff>, /* int0 */
+#                     <0x00000000>, /* int1 */
+#                     <0x00000000>, /* int2 */
+#                     <0x00000000>; /* int3 */
+# };
+
+# liointc1: interrupt-controller@1fe01440 {
+#     compatible = "loongson,liointc-2.0";
+#     reg = <0x0 0x1fe01440 0x0 0x40>,
+#             <0x0 0x1fe01048 0x0 0x8>,
+#             <0x0 0x1fe01148 0x0 0x8>;
+#     reg-names = "main", "isr0", "isr1";
+#     interrupt-controller;
+#     #interrupt-cells = <2>;
+#     interrupt-parent = <&cpuintc>;
+#     interrupts = <3>;
+#     interrupt-names = "int1";
+#     loongson,parent_int_map = <0x00000000>, /* int0 */
+#                     <0xffffffff>, /* int1 */
+#                     <0x00000000>, /* int2 */
+#                     <0x00000000>; /* int3 */
+# };

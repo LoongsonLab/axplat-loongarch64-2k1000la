@@ -1,6 +1,6 @@
 [package]
 name = "axplat-loongarch64-2k1000la"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 keywords = ["arceos", "os", "hal", "embedded", "loongarch"]
 categories = ["embedded", "no-std", "hardware-support", "os"]
@@ -12,20 +12,16 @@ rtc = ["dep:chrono"]
 smp = ["axplat/smp", "kspin/smp"]
 
 [dependencies]
+axconfig-macros = "0.2"
+axcpu = { version = "0.3", git = "https://github.com/arceos-org/axcpu.git", tag = "dev-v03" }
+axplat = { version = "0.3", git = "https://github.com/arceos-org/axplat_crates.git", tag = "dev-v03" }
 chrono = { version = "0.4", default-features = false, optional = true }
 kspin = "0.1"
 lazyinit = "0.2"
 log = "0.4"
-loongArch64 = "0.2.4"
-uart_16550 = "0.4.0"
+loongArch64 = "0.2"
 page_table_entry = "0.5"
-
-axconfig-macros = "0.2"
-axcpu = "0.2"
-axplat = "0.2"
+uart_16550 = "0.4.0"
 
 [package.metadata.docs.rs]
 targets = ["loongarch64-unknown-none"]
-
-[patch.crates-io]
-axplat = { git = "https://github.com/Starry-OS/axplat_crates.git" }

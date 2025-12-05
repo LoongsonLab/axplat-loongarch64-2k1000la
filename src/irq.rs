@@ -11,7 +11,9 @@ pub const MAX_IRQ_COUNT: usize = 0x20;
 
 static IRQ_HANDLER_TABLE: HandlerTable<MAX_IRQ_COUNT> = HandlerTable::new();
 
-pub(crate) fn init() {}
+pub(crate) fn init() {
+    // TODO: initialize interrupt controller
+}
 
 struct IrqIfImpl;
 
@@ -52,7 +54,7 @@ impl IrqIf for IrqIfImpl {
     /// It is called by the common interrupt handler. It should look up in the
     /// IRQ handler table and calls the corresponding handler. If necessary, it
     /// also acknowledges the interrupt controller after handling.
-    fn handle(irq: usize) {
+    fn handle(irq: usize) -> Option<usize> {
         if irq == crate::config::devices::TIMER_IRQ {
             ticlr::clear_timer_interrupt();
         }
@@ -60,6 +62,7 @@ impl IrqIf for IrqIfImpl {
         if !IRQ_HANDLER_TABLE.handle(irq) {
             warn!("Unhandled IRQ {irq}");
         }
+        Some(irq)
     }
 
     fn send_ipi(_irq_num: usize, _target: IpiTarget) {

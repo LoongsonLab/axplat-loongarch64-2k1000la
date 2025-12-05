@@ -47,4 +47,9 @@ impl ConsoleIf for ConsoleIfImpl {
         }
         bytes.len()
     }
+
+    #[cfg(feature = "irq")]
+    fn irq_num() -> Option<usize> {
+        None
+    }
 }
