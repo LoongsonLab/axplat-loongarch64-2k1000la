@@ -140,3 +140,4 @@ rtc-paddr = 0x1fe2_7800                 # uint
 #                     <0x00000000>, /* int2 */
 #                     <0x00000000>; /* int3 */
 # };
+ahci-paddr = 0x400e_0000               # uint
