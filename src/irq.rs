@@ -6,13 +6,15 @@ use loongArch64::register::{
 
 use crate::config::devices::TIMER_IRQ;
 
+mod liointc;
+
 /// The maximum number of IRQs.
 pub const MAX_IRQ_COUNT: usize = 0x20;
 
 static IRQ_HANDLER_TABLE: HandlerTable<MAX_IRQ_COUNT> = HandlerTable::new();
 
 pub(crate) fn init() {
-    // TODO: initialize interrupt controller
+    liointc::init();
 }
 
 struct IrqIfImpl;
@@ -28,6 +30,10 @@ impl IrqIf for IrqIfImpl {
                 false => old_value & !LineBasedInterrupt::TIMER,
             };
             ecfg::set_lie(new_value);
+        } else if enabled {
+            liointc::enable_irq(irq_num);
+        } else {
+            liointc::disable_irq(irq_num);
         }
     }
 
@@ -55,9 +61,17 @@ impl IrqIf for IrqIfImpl {
     /// IRQ handler table and calls the corresponding handler. If necessary, it
     /// also acknowledges the interrupt controller after handling.
     fn handle(irq: usize) -> Option<usize> {
+        // if irq != 11 {warn!("IRQ {}", irq);}
         if irq == crate::config::devices::TIMER_IRQ {
             ticlr::clear_timer_interrupt();
+        } else if irq == liointc::LIOINTC_IRQ {
+            if let Some(irq) = liointc::claim_irq() {
+                IRQ_HANDLER_TABLE.handle(irq);
+                liointc::complete_irq(irq);
+                return Some(irq);
+            }
         }
+
         trace!("IRQ {}", irq);
         if !IRQ_HANDLER_TABLE.handle(irq) {
             warn!("Unhandled IRQ {irq}");
